@@ -33,14 +33,18 @@ GuideBook/
 │   ├── ProcessorModuls.cs        # Autofac 模块注册
 │   ├── Parse/                    # 解析处理器
 │   │   ├── ParseProcessor.cs     # XML 解析服务
-│   │   └── ATSKeeper.cs          # ATS 数据保持器
+│   │   ├── ATSKeeper.cs          # ATS 数据保持器
+│   │   ├── ITemplateConverter.cs # 旧模板转换接口（新增）
+│   │   └── TemplateConverter.cs  # 旧模板转换实现（新增）
 │   └── Moduels/                  # 功能模块
 │       └── ATSTreeManager.cs     # ATS 树形结构管理器
 ├── GuideBook.Helper/             # 工具类库
-│   ├── GBXML/                    # GBXML 数据模型
+│   ├── GBXML/                    # GBXML 数据模型（新模板）
 │   │   ├── ATSTemplate.cs        # ATS 模板完整数据模型
 │   │   ├── XMLHelper.cs          # XML 序列化/反序列化工具
 │   │   └── CDataXmlBase.cs       # CDATA 基类
+│   ├── OLDGBXML/                 # 旧模板数据模型（新增）
+│   │   └── LegacyModels.cs       # 旧模板 30+ 个节点类
 │   ├── Configs/                  # 配置相关
 │   └── DLL_Call/                 # DLL 调用封装
 └── TEST/                         # 测试控制台项目
@@ -115,6 +119,7 @@ dotnet run --project TEST/TEST.csproj
 - GBXML 文件使用 **GB2312** 编码读取
 - 序列化输出使用 **UTF-8** 编码（无 XML 声明）
 - 使用自定义 `XMLHelper` 工具类进行序列化/反序列化
+- 旧模板转换使用 `LegacyModels.cs` 中的 30+ 个类进行解析
 
 ### 代码风格
 - 启用可空引用类型 (`<Nullable>enable</Nullable>`)
@@ -122,12 +127,29 @@ dotnet run --project TEST/TEST.csproj
 - 异步方法使用 `Async` 后缀
 - 接口使用 `I` 前缀
 
+### 旧模板转换服务（新增）
+- **接口**: `ITemplateConverter` (`GuideBook.Processor.Parse`)
+- **实现**: `TemplateConverter` 
+- **注册**: `ProcessorModuls.cs` 中注册为单例
+- **UI 入口**: RibbonControlView → "载入旧模板"按钮
+- **转换流程**: 
+  1. 文件对话框选择旧模板文件
+  2. GB2312 编码反序列化为 `LegacyGuideBook`
+  3. 调用 `ConvertToNewFormat()` 转换为 `ATSTemplate`
+  4. 通过 `ATSKeeper` 保存并刷新 UI
+
 ## 核心功能
 
 ### ATS 模板管理
 - 解析和序列化 `.gbxml` 格式的 ATS 配置文件
 - 支持树形结构管理（Group → TestItem → SubItem）
 - 支持节点的复制、粘贴、删除操作
+
+### 旧模板转换（新增）
+- 支持载入旧版 `.gbxml` 模板文件（`<guidebook>` 根节点）
+- 自动转换为新版 `ATSTemplate` 格式
+- 使用 GB2312 编码读取旧模板
+- 完整的节点映射转换（items → Group, macrotest → TestItem）
 
 ### 数据模型层次
 ```
@@ -153,3 +175,57 @@ ATSTemplate
 | `ATSTreeManager` | 树形节点操作管理器 |
 | `XMLHelper` | XML 序列化/反序列化工具 |
 | `ATSTemplate` | ATS 配置文件完整数据模型 |
+| `TemplateConverter` | 旧模板转换服务（新增） |
+| `LegacyGuideBook` | 旧模板根节点数据模型（新增） |
+| `LegacyItems` | 旧模板测试项组（可嵌套）（新增） |
+| `LegacyMacroTest` | 旧模板宏测试节点（新增） |
+| `LegacyCommCmd` | 旧模板通讯命令节点（新增） |
+
+## 旧模板结构（新增）
+
+### 旧模板根节点 `<guidebook>`
+
+**属性**: `name`, `id`, `test-type-file`, `macro-file`, `device-id`, `dev-by`, `version` 等 20+ 个
+
+**子节点**:
+- `<dataset>` - 数据集（多个）
+- `<job-guide>` - 作业指导
+- `<expr-script-mngr>` - 表达式脚本管理
+- `<scriptmngr>` - 脚本管理
+- `<script-init>`, `<script-name>`, `<script-result>` - 脚本相关
+- `<rpt-map>` - 报表映射
+- `<device>` - 设备
+
+### `<device>` 节点结构
+```
+<device>
+├── <device-model>
+│   └── <ldevice>
+│       └── <dataset>
+│           └── <data>
+│               └── <value>
+├── <TestParameters>
+│   └── <parameter>
+└── <items> (可嵌套)
+    ├── <expr-script>
+    ├── <commcmd>
+    │   ├── <cmd>
+    │   ├── <datas>
+    │   └── <dsv-script>
+    ├── <macrotest>
+    │   └── <para>
+    ├── <items> (嵌套)
+    ├── <script-init>
+    ├── <script-name>
+    ├── <script-result>
+    ├── <rpt-map>
+    └── <reports>
+```
+
+### 新旧模板节点映射
+| 旧模板节点 | 新模板节点 |
+|-----------|-----------|
+| `<guidebook>` | `<ATSTemplate>` |
+| `<items>` | `Group` |
+| `<macrotest>` | `TestItem` |
+| (无) | `SubItem` |

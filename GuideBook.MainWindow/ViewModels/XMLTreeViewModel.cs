@@ -3,7 +3,7 @@ using GuideBook.Helper.GBXML;
 using GuideBook.Helper.Message;
 using GuideBook.MainWindow.ViewModels.Interfaces;
 using GuideBook.Processor.Moduels.Interfaces;
-using GuideBook.Processor.Parse;
+using GuideBook.Processor.Parse.Interfaces;
 using System;
 using System.Collections.ObjectModel;
 using System.ComponentModel;

@@ -5,7 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using GuideBook.Helper.GBXML;
 
-namespace GuideBook.Processor.Parse
+namespace GuideBook.Processor.Parse.Interfaces
 {
     public interface IATSKeeper
     {

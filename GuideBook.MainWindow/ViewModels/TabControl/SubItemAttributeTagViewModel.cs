@@ -3,7 +3,7 @@ using Caliburn.Micro;
 using GuideBook.Helper.DLL_Call;
 using GuideBook.Helper.GBXML;
 using GuideBook.Helper.Message;
-using GuideBook.Processor.Parse;
+using GuideBook.Processor.Parse.Interfaces;
 using System;
 using System.Collections.ObjectModel;
 using System.Data;

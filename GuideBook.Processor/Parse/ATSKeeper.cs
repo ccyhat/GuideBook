@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using GuideBook.Helper.GBXML;
+using GuideBook.Processor.Parse.Interfaces;
 
 namespace GuideBook.Processor.Parse
 {

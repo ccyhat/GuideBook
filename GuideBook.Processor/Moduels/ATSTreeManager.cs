@@ -1,11 +1,11 @@
 ﻿using GuideBook.Processor.Moduels.Interfaces;
-using GuideBook.Processor.Parse;
 using GuideBook.Helper.GBXML;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using GuideBook.Processor.Parse.Interfaces;
 
 namespace GuideBook.Processor.Moduels
 {

@@ -1,6 +1,7 @@
 ﻿using GuideBook.Helper.Configs;
 using GuideBook.Helper.DLL_Call;
 using GuideBook.Helper.GBXML;
+using GuideBook.Processor.Parse.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.Linq;

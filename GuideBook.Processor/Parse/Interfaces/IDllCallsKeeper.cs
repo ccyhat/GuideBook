@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace GuideBook.Processor.Parse
+namespace GuideBook.Processor.Parse.Interfaces
 {
     public interface IDllCallsKeeper
     {
